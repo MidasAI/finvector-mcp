@@ -1,17 +1,22 @@
 # FinVector MCP server
 
-**SEC filing search for AI agents. Every answer cites the filing it came from.**
+**Company filings, earnings calls and investor documents, searchable by AI agents. Every answer cites its source.**
 
 FinVector is a hosted [Model Context Protocol](https://modelcontextprotocol.io) server and REST API. Ask a question in plain
-English and your agent gets back the passages from SEC filings, such as 10-Ks and 10-Qs, that answer it, best first, each with
-its company, form, filing date, section, a link to the filing on sec.gov, and a link that opens the passage highlighted in the
-FinVector app.
+English and your agent gets back the passages that answer it, best first, from SEC filings, earnings call transcripts,
+earnings and press releases, and investor presentations. Each passage comes with its company, document type, date, section,
+a link to the original source, and a link that opens the passage highlighted in the FinVector app.
 
 - **Cited, not summarised.** Your agent quotes the filing, and `verify_quote` checks a quote word for word against its source.
-- **Broad coverage.** More than 5,000 US-listed companies and 1.6 million documents filed since late 2023, updated daily: 10-K, 10-Q, 8-K, proxies, registration statements, ownership filings and filings by foreign issuers. Ask `get_coverage` for the current list.
+- **Broad coverage.** More than 5,700 US-listed companies and 1.7 million documents, updated daily:
+  - SEC filings since late 2023: 10-K, 10-Q, 8-K, 20-F, 6-K, proxies, registration statements, M&A filings, ownership (13D/13G) and insider filings (Forms 3, 4, 144)
+  - Earnings call transcripts since 2021
+  - Earnings releases, press releases and investor presentations
+
+  Ask `get_coverage` for the current list.
 - **Search by meaning.** Hybrid keyword and semantic search with reranking, so "dependence on one supplier" finds "single-source components".
 - **Screen by theme.** `screen_theme` lists which companies discuss a theme, quarter by quarter, with who is new and who dropped out.
-- **One line to connect.** Works in Claude Code, Cursor, Claude Desktop, VS Code, Codex, Gemini CLI, Zed, Cline and any client that speaks Streamable HTTP.
+- **One line to connect.** Sign in from Claude with no key, or use an API key in Claude Code, Cursor, VS Code, Codex, Gemini CLI, Zed, Cline and any client that speaks Streamable HTTP.
 - **Pay as you go.** 1 cent a search, 2 cents a screen. New accounts get 500 free credits.
 
 ```
@@ -22,6 +27,14 @@ Docs           https://app.finvector.ai/api-docs
 
 ## Get started
 
+There are two ways to connect.
+
+**Sign in with OAuth (no key).** Add `https://api.finvector.ai/v1/mcp` as a connector in Claude. The first time it connects,
+Claude opens a FinVector sign-in page; new accounts are created there. Other MCP clients can sign in the same way if they
+support OAuth client ID metadata documents.
+
+**Use an API key.** For other clients, scripts and the REST API:
+
 1. Sign up at **[app.finvector.ai](https://app.finvector.ai)** and create an API key on the **Keys** page. It is shown once, so copy it.
 2. Put the key in your environment: `export FINVECTOR_API_KEY=fv_prod_...`
 3. Add FinVector to your tool (below), then try one of the [example prompts](#example-prompts).
@@ -30,6 +43,11 @@ The key goes in a header, `Authorization: Bearer <key>` or `X-API-Key: <key>`. N
 key sent as a query parameter.
 
 ## Connect your tool
+
+### Claude (claude.ai and Claude Desktop)
+
+Open **Settings > Connectors**, add a custom connector with the URL `https://api.finvector.ai/v1/mcp`, and sign in to
+FinVector when asked.
 
 ### Claude Code
 
@@ -54,9 +72,9 @@ Save as `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (one project):
 }
 ```
 
-### Claude Desktop
+### Claude Desktop with an API key
 
-Claude Desktop connects through [mcp-remote](https://github.com/geelen/mcp-remote), a small bridge that runs on your computer.
+If you prefer a key to the connector, Claude Desktop connects through [mcp-remote](https://github.com/geelen/mcp-remote), a small bridge that runs on your computer.
 Open **Settings > Developer > Edit Config** and add: [`examples/claude_desktop_config.json`](examples/claude_desktop_config.json)
 
 ```json
@@ -87,8 +105,6 @@ Run **MCP: Open User Configuration** and add: [`examples/vscode.mcp.json`](examp
 | Cline | MCP settings | [`examples/cline_mcp_settings.json`](examples/cline_mcp_settings.json) (keep `"type": "streamableHttp"`) |
 | Microsoft Copilot Studio | Add a tool > MCP | Authentication: API key, Type **Header**, header name `X-API-Key` |
 | Any other client | | Streamable HTTP at `https://api.finvector.ai/v1/mcp` with an `Authorization: Bearer <key>` header |
-
-Claude.ai and ChatGPT connect through sign-in (OAuth), which is coming soon.
 
 Check that your key works:
 
@@ -135,7 +151,7 @@ verified account gets 500 free credits. When the balance runs out, calls return 
 - [Privacy](https://app.finvector.ai/privacy) · [Terms](https://app.finvector.ai/terms)
 - Issues with this guide: open an issue in this repository.
 
-FinVector returns text from public SEC filings, with a link to each source. It is a research tool, not investment, legal or
-tax advice. Check important facts against the filing itself before you rely on them.
+FinVector returns text from public company filings and disclosures, with a link to each source. It is a research tool, not investment, legal or
+tax advice. Check important facts against the original document before you rely on them.
 
 This repository holds setup guides and configuration examples, under the [MIT license](LICENSE); the FinVector service itself is hosted. FinVector is built by [Midas](https://getmidas.ai).
